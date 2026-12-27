@@ -1,0 +1,59 @@
+pipeline:
+  id: pipeline_ARAVINDAARONE_The_CPP_Workshop_build_abef
+  name: pipeline_ARAVINDAARONE_The_CPP_Workshop_build_abef
+  stages:
+    - name: Build and Verify
+      id: build_and_verify
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Verify Compiler
+          id: verify_compiler
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              g++ --version
+        - name: Compile Exercises
+          id: compile_exercises
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              echo "Compiling standalone C++ exercise files..."
+
+              failed=0
+              compiled=0
+
+              for chapter_dir in Chapter*/; do
+                for exercise_dir in "$chapter_dir"*/; do
+                  for cpp_file in "$exercise_dir"*.cpp; do
+                    if [ -f "$cpp_file" ]; then
+                      echo "Compiling: $cpp_file"
+                      if g++ -std=c++17 -fsyntax-only -Wall "$cpp_file" 2>&1; then
+                        ((compiled++))
+                      else
+                        echo "FAILED: $cpp_file"
+                        ((failed++))
+                      fi
+                    fi
+                  done
+                done
+              done
+
+              echo ""
+              echo "=== Compilation Summary ==="
+              echo "Files compiled successfully: $compiled"
+              echo "Files with errors: $failed"
+
+              if [ "$failed" -gt 0 ]; then
+                exit 1
+              fi
+  tags:
+    onboarding: "true"
