@@ -74,21 +74,27 @@ pipeline:
           name: Install Dependencies on Linux
           run:
             shell: bash
-            script: |-
-              export PIP_CACHE_DIR="$PWD/.harness-cache/pip"
-              mkdir -p "$PIP_CACHE_DIR"
-              python3 -m pip install --upgrade pip
-              if [ -f requirements.txt ]; then
-                python3 -m pip install -r requirements.txt
-              fi
-              python3 -m pip install pytest-cov
+            script: "export PIP_CACHE_DIR=\"$PWD/.harness-cache/pip\"\r
+
+              mkdir -p \"$PIP_CACHE_DIR\"\r
+
+              python3 -m pip install --upgrade pip\r
+
+              if [ -f requirements.txt ]; then\r
+
+              \  python3 -m pip install -r requirements.txt\r
+
+              fi\r
+
+              python3 -m pip install pytest-cov"
         - id: testLinux
           name: Test on Linux
           run-test:
             shell: bash
-            script: |-
-              mkdir -p reports
-              python3 -m pytest --junitxml=reports/pytest.xml --cov=. --cov-report=lcov:reports/lcov.info
+            script: "mkdir -p reports\r
+
+              python3 -m pytest --junitxml=reports/pytest.xml --cov=.
+              --cov-report=lcov:reports/lcov.info"
             intelligence:
               disabled: true
         - id: coverage
